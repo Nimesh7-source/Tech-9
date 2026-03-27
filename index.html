@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TECH 9 | Ultimate Innovation Hub</title>
+    
+    <link rel="icon" type="image/x-icon" href="images/icon.jpg">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --neon-cyan: #00f2ff;
+            --neon-purple: #bc13fe;
+            --dark-bg: #05050a;
+            --error-red: #ff3131;
+            --glass: rgba(255, 255, 255, 0.03);
+            --gold: #ffd700;
+            --white: #ffffff;
+            --whatsapp: #25d366;
+            --facebook: #1877f2;
+            --instagram: #e1306c;
+        }
+
+        * { box-sizing: border-box; cursor: crosshair; }
+
+        body {
+            margin: 0; font-family: 'Rajdhani', sans-serif;
+            background-color: var(--dark-bg); color: var(--white); overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #05050a 100%);
+        }
+
+        /* --- LOADING INTRO --- */
+        #introVideo { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            object-fit: cover; z-index: 9999; 
+            animation: fadeOut 1.2s cubic-bezier(0.7, 0, 0.3, 1) forwards 4s; 
+        }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; transform: scale(1.1); } }
+
+        #mainContent { opacity: 0; animation: fadeIn 1.5s ease-out forwards 4.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HEADER & NAVIGATION --- */
+        .header-section { padding: 100px 20px 40px; text-align: center; }
+        .glitch-logo {
+            font-family: 'Orbitron'; font-size: clamp(3rem, 10vw, 5.5rem);
+            letter-spacing: 25px; color: #fff;
+            text-shadow: 0 0 10px var(--neon-cyan), 0 0 30px var(--neon-cyan);
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .nav-bar { 
+            display: flex; justify-content: center; gap: 15px; padding: 25px; 
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0, 242, 255, 0.3);
+            position: sticky; top: 0; z-index: 1000; flex-wrap: wrap;
+        }
+        .nav-link {
+            padding: 12px 25px; border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan); text-decoration: none; font-family: 'Orbitron';
+            font-size: 0.8rem; letter-spacing: 2px; transition: 0.4s;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+        }
+        .nav-link:hover { 
+            background: var(--neon-cyan); color: black; 
+            box-shadow: 0 0 30px var(--neon-cyan); transform: scale(1.05);
+        }
+
+        /* --- DASHBOARD GRID --- */
+        .grid-container { 
+            display: grid; grid-template-columns: repeat(3, 1fr); 
+            gap: 30px; max-width: 1300px; margin: 80px auto; padding: 0 30px;
+        }
+        @media (max-width: 1000px) { .grid-container { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } }
+
+        .card {
+            background: var(--glass); border: 1px solid rgba(188, 19, 254, 0.2);
+            padding: 50px; border-radius: 8px; position: relative;
+            overflow: hidden; transition: 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            text-decoration: none; color: white; display: flex; flex-direction: column; justify-content: center;
+            min-height: 250px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 3px; 
+            background: linear-gradient(90deg, transparent, var(--neon-cyan)); transition: 0.5s;
+        }
+        .card:hover { background: rgba(188, 19, 254, 0.08); transform: translateY(-15px); border-color: var(--neon-cyan); }
+        .card:hover::before { left: 100%; }
+        .card h3 { font-family: 'Orbitron'; color: var(--neon-cyan); font-size: 1.5rem; margin-bottom: 15px; }
+        .card p { font-size: 1rem; line-height: 1.6; opacity: 0.8; }
+        .status-tag { margin-top: 20px; font-family: 'Orbitron'; font-size: 0.7rem; letter-spacing: 2px; }
+
+        /* --- OVERLAYS --- */
+        .overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(2, 2, 8, 0.99); z-index: 10000; overflow-y: auto; padding-top: 80px;
+        }
+        .overlay:target { display: block; animation: overlayScale 0.5s cubic-bezier(0.19, 1, 0.22, 1); }
+        @keyframes overlayScale { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: scale(1); } }
+        
+        .exit-btn { 
+            position: fixed; top: 40px; right: 60px; font-family: 'Orbitron'; 
+            color: var(--error-red); border: 2px solid var(--error-red); padding: 12px 24px;
+            text-decoration: none; background: #000; z-index: 10002; transition: 0.3s;
+        }
+        .exit-btn:hover { background: var(--error-red); color: white; box-shadow: 0 0 20px var(--error-red); }
+
+        /* --- CREATOR HUB STYLES --- */
+        .creator-profile {
+            max-width: 500px; margin: 40px auto; background: rgba(255,255,255,0.03);
+            border: 2px solid var(--neon-cyan); border-radius: 20px; padding: 40px;
+            text-align: center; box-shadow: 0 0 50px rgba(255, 215, 0, 0.1);
+            animation: slideUp 0.8s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .creator-img {
+            width: 180px; height: 180px; border-radius: 50%; border: 4px solid var(--neon-cyan);
+            margin-bottom: 20px; object-fit: cover; box-shadow: 0 0 20px var(--neon-cyan);
+        }
+        .creator-name { font-family: 'Orbitron'; font-size: 2.5rem; color: var(--neon-cyan); margin-bottom: 30px; letter-spacing: 5px; }
+        .social-links { display: flex; justify-content: center; gap: 20px; }
+        .social-btn {
+            width: 60px; height: 60px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-size: 1.8rem;
+            color: white; text-decoration: none; transition: 0.4s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .social-btn.wa:hover { background: var(--whatsapp); box-shadow: 0 0 25px var(--whatsapp); transform: scale(1.1) rotate(10deg); }
+        .social-btn.fb:hover { background: var(--facebook); box-shadow: 0 0 25px var(--facebook); transform: scale(1.1) rotate(-10deg); }
+        .social-btn.ig:hover { background: var(--instagram); box-shadow: 0 0 25px var(--instagram); transform: scale(1.1) rotate(10deg); }
+
+        /* --- ARCADE SYSTEM --- */
+        .terminal { max-width: 700px; margin: 60px auto; background: #080812; border: 1px solid var(--neon-cyan); padding: 60px; position: relative; box-shadow: 0 0 100px rgba(0, 242, 255, 0.1); }
+        .p-bar { width: 100%; height: 6px; background: #111; margin-bottom: 50px; border-radius: 10px; overflow: hidden; }
+        .p-fill { height: 100%; background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan)); width: 0%; transition: 0.5s; }
+        .step, .q-logic { display: none; }
+        .opt { display: block; width: 100%; padding: 18px; margin: 15px 0; border: 1px solid rgba(188, 19, 254, 0.4); background: rgba(188, 19, 254, 0.02); color: #ccc; cursor: pointer; transition: 0.3s; font-family: 'Rajdhani'; font-size: 1.1rem; }
+        .opt:hover { background: var(--neon-purple); color: white; border-color: white; transform: translateX(10px); }
+        .fail-screen { position: absolute; top:0; left:0; width:100%; height:100%; background: var(--error-red); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:100; animation: glitch 0.2s infinite; }
+        @keyframes glitch { 0% { transform: translate(1px, 1px); } 50% { transform: translate(-1px, -1px); } }
+
+        #qStart:checked ~ .terminal #s1 { display: block; }
+        #ans1:checked ~ .terminal #s2 { display: block; } #ans1:checked ~ .terminal .p-fill { width: 10%; }
+        #ans2:checked ~ .terminal #s3 { display: block; } #ans2:checked ~ .terminal .p-fill { width: 20%; }
+        #ans3:checked ~ .terminal #s4 { display: block; } #ans3:checked ~ .terminal .p-fill { width: 30%; }
+        #ans4:checked ~ .terminal #s5 { display: block; } #ans4:checked ~ .terminal .p-fill { width: 40%; }
+        #ans5:checked ~ .terminal #s6 { display: block; } #ans5:checked ~ .terminal .p-fill { width: 50%; }
+        #ans6:checked ~ .terminal #s7 { display: block; } #ans6:checked ~ .terminal .p-fill { width: 60%; }
+        #ans7:checked ~ .terminal #s8 { display: block; } #ans7:checked ~ .terminal .p-fill { width: 70%; }
+        #ans8:checked ~ .terminal #s9 { display: block; } #ans8:checked ~ .terminal .p-fill { width: 80%; }
+        #ans9:checked ~ .terminal #s10 { display: block; } #ans9:checked ~ .terminal .p-fill { width: 90%; }
+        #ans10:checked ~ .terminal #win { display: block; } #ans10:checked ~ .terminal .p-fill { width: 100%; }
+        .wrong-bit:checked ~ .terminal #fail { display: flex; }
+
+        /* --- LIBRARY --- */
+        .lib-window { display: grid; grid-template-columns: 320px 1fr; max-width: 1400px; margin: 40px auto; min-height: 700px; border: 1px solid var(--neon-cyan); background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); }
+        .lib-side { background: rgba(255,255,255,0.03); border-right: 1px solid rgba(0, 242, 255, 0.2); }
+        .lib-item { display: block; padding: 30px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: 0.3s; font-family: 'Orbitron'; font-size: 0.8rem; color: #888; }
+        .lib-item:hover { color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); }
+        .lib-tab:checked + .lib-item { color: var(--neon-cyan); background: rgba(0, 242, 255, 0.1); border-left: 4px solid var(--neon-cyan); }
+        .lib-view { padding: 80px; }
+        .tab-pane { display: none; animation: fadeIn 0.8s ease; }
+        .tab-pane h2 { font-family: 'Orbitron'; color: var(--neon-cyan); font-size: 2.5rem; margin-bottom: 30px; border-bottom: 1px solid var(--neon-purple); padding-bottom: 10px; }
+        .tab-pane p { font-size: 1.2rem; line-height: 1.8; color: #ccc; }
+        #l1:checked ~ .lib-window #tp1, #l2:checked ~ .lib-window #tp2, #l3:checked ~ .lib-window #tp3,
+        #l4:checked ~ .lib-window #tp4, #l5:checked ~ .lib-window #tp5, #l6:checked ~ .lib-window #tp6,
+        #l7:checked ~ .lib-window #tp7 { display: block; }
+
+        /* --- PERSONNEL --- */
+        .personnel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px; padding: 40px; max-width: 1400px; margin: 0 auto; }
+        .person-card { height: 380px; perspective: 1000px; cursor: pointer; }
+        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+        .person-card.active .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; border: 1px solid var(--neon-cyan); background: #0a0a1a; box-shadow: 0 0 20px rgba(0, 242, 255, 0.1); }
+        .card-back { transform: rotateY(180deg); border-color: var(--neon-purple); background: #0d0514; }
+        .avatar { width: 130px; height: 130px; border: 2px solid var(--neon-cyan); position: relative; overflow: hidden; margin-bottom: 25px; border-radius: 5px; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(50%); transition: 0.3s; }
+        .avatar::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--neon-cyan); box-shadow: 0 0 15px var(--neon-cyan); animation: scannerLine 2.5s ease-in-out infinite; }
+        @keyframes scannerLine { 0%, 100% { top: 0; } 50% { top: 100%; } }
+        .name-label { font-family: 'Orbitron'; color: var(--neon-cyan); text-align: center; font-size: 1rem; letter-spacing: 1px; }
+        .file-info { list-style: none; padding: 0; width: 100%; font-size: 0.9rem; }
+        .file-info li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .file-info b { color: var(--neon-cyan); font-family: 'Orbitron'; font-size: 0.65rem; display: block; margin-bottom: 3px; }
+
+        /* --- CONTACT --- */
+        .contact-box { max-width: 700px; margin: 60px auto; padding: 60px; border: 1px solid var(--neon-purple); background: rgba(0,0,0,0.4); }
+        .neon-input { width: 100%; padding: 20px; background: rgba(255,255,255,0.02); border: none; border-bottom: 2px solid var(--neon-purple); color: white; margin-bottom: 30px; font-family: 'Rajdhani'; font-size: 1.2rem; outline: none; transition: 0.3s; }
+        .neon-input:focus { border-bottom-color: var(--neon-cyan); background: rgba(0, 242, 255, 0.03); }
+        .submit-btn { width: 100%; padding: 20px; background: transparent; border: 1px solid var(--neon-cyan); color: var(--neon-cyan); font-family: 'Orbitron'; cursor: pointer; transition: 0.4s; letter-spacing: 5px; }
+        .submit-btn:hover { background: var(--neon-cyan); color: #000; box-shadow: 0 0 30px var(--neon-cyan); }
+
+        /* --- GALLERY --- */
+        .gallery-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding: 60px; max-width: 1400px; margin: 0 auto; }
+        .gal-item { height: 250px; border: 1px solid var(--neon-cyan); position: relative; overflow: hidden; cursor: pointer; }
+        .gal-item img { width: 100%; height: 100%; object-fit: cover; opacity: 0.5; transition: 0.5s; }
+        .gal-item:hover img { opacity: 1; transform: scale(1.1); }
+    </style>
+</head>
+<body>
+
+    <audio id="wrongSfx" src="music/no_ball_siren.mp3" preload="auto"></audio>
+    <video id="introVideo" autoplay muted playsinline>
+        <source src="videos/TECH 9.mp4" type="video/mp4">
+    </video>
+
+    <div id="mainContent">
+        <header class="header-section">
+            <h1 class="glitch-logo">TECH 9</h1>
+            <p style="letter-spacing: 12px; color: var(--neon-cyan); font-weight: bold; margin-top: 20px;">SYSTEM ARCHITECTURE: GRADE 9</p>
+        </header>
+
+        <nav class="nav-bar">
+            <a href="#arcade" class="nav-link">CYBER RUNNER</a>
+            <a href="#library" class="nav-link">LIBRARY</a>
+            <a href="#creator" class="nav-link">CREATORS</a>
+            <a href="#gallery" class="nav-link">GALLERY</a>
+            <a href="#personnel" class="nav-link">PERSONNEL</a>
+            <a href="#contact" class="nav-link">UPLINK</a>
+        </nav>
+
+        <div class="grid-container">
+            <a href="#arcade" class="card">
+                <h3>CYBER RUNNER</h3>
+                <p>Answer The Questions To Won The grade 9 Tag.</p>
+                <div class="status-tag" style="color: var(--neon-purple);">[ SECURITY: LEVEL EASY]</div>
+            </a>
+            <a href="#library" class="card">
+                <h3>LIBRARY</h3>
+                <p>All the units Of Class 9 Computer Book.</p>
+                <div class="status-tag" style="color: var(--neon-cyan);">[ UNITS: 07 ]</div>
+            </a>
+            <a href="#gallery" class="card">
+                <h3>GALLERY</h3>
+                <p>Some Beautiful And Memorable Pictures Of Class 9</p>
+                <div class="status-tag" style="color: var(--neon-purple);">[ ENCRYPTION: ACTIVE ]</div>
+            </a>
+            <a href="#personnel" class="card">
+                <h3>PERSONNEL</h3>
+                <p>All The Smarts of GFA Class 9.</p>
+                <div class="status-tag" style="color: var(--neon-cyan);">[ RECORDS: 46 ]</div>
+            </a>
+            <a href="#contact" class="card">
+                <h3>UPLINK</h3>
+                <p>Direct encrypted channel to Class Admins for support or data submission.</p>
+                <div class="status-tag" style="color: var(--neon-purple);">[ CHANNEL: SECURE ]</div>
+            </a>
+            <a href="#creator" class="card" style="border-color: var(--gold);">
+                <h3 style="color: var(--gold);">CREATORS</h3>
+                <p>Creators or Engineers Of This Project.</p>
+                <div class="status-tag" style="color: var(--gold);">[ STATUS: ONLINE ]</div>
+            </a>
+        </div>
+    </div>
+
+   <div id="creator" class="overlay">
+        <a href="#" class="exit-btn">CLOSE HUB</a>
+        <h2 style="text-align:center; font-family:'Orbitron'; color:var(--gold); margin-top: 50px; font-size: clamp(1.5rem, 5vw, 3rem); letter-spacing: 10px;">SYSTEM ARCHITECTS</h2>
+        
+        <div style="display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; padding: 20px; max-width: 1200px; margin: 0 auto;">
+            
+            <div class="creator-profile" style="margin: 0; flex: 1; min-width: 300px; max-width: 450px;">
+                <img src="images/n.jpeg" onerror="this.src='https://via.placeholder.com/180/000/ffd700?text=NIMESH'" class="creator-img">
+                <div class="creator-name" style="font-size: 1.8rem;">NIMESH ACHARYA</div>
+                <div class="social-links">
+                    <a href="https://wa.me/9779763326756" target="_blank" class="social-btn wa"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://www.facebook.com/nimesh.acharya.370" target="_blank" class="social-btn fb"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/nimesh_370/" target="_blank" class="social-btn ig"><i class="fab fa-instagram"></i></a>
+                </div>
+                <p style="margin-top: 30px; opacity: 0.6; font-family: 'Orbitron'; font-size: 0.7rem; letter-spacing: 2px;">[ LEAD DEVELOPER & INTERFACE DESIGNER ]</p>
+            </div>
+
+            <div class="creator-profile" style="margin: 0; flex: 1; min-width: 300px; max-width: 450px; border-color: var(--neon-cyan); box-shadow: 0 0 50px rgba(0, 242, 255, 0.1);">
+                <img src="images/WhatsApp Image 2026-03-25 at 8.11.09 PM (1).jpg" onerror="this.src='https://via.placeholder.com/180/000/00f2ff?text=SAYARA'" class="creator-img" style="border-color: var(--neon-cyan); box-shadow: 0 0 20px var(--neon-cyan);">
+                <div class="creator-name" style="font-size: 1.8rem; color: var(--neon-cyan);">KAMAN BASNET</div>
+                <div class="social-links">
+                    <a href="https://wa.me/9779762275098" target="_blank" class="social-btn wa"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://www.facebook.com/lurey.don.184384" target="_blank" class="social-btn fb"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/kaman_bst7/" target="_blank" class="social-btn ig"><i class="fab fa-instagram"></i></a>
+                </div>
+                <p style="margin-top: 30px; opacity: 0.6; font-family: 'Orbitron'; font-size: 0.7rem; letter-spacing: 2px;">[ SYSTEM ARCHITECT & CONTENT STRATEGIST ]</p>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="arcade" class="overlay">
+        <a href="#" class="exit-btn">TERMINATE SESSION</a>
+        <input type="radio" name="arc" id="qStart" class="q-logic" checked>
+        <input type="radio" name="arc" id="ans1" class="q-logic">
+        <input type="radio" name="arc" id="ans2" class="q-logic">
+        <input type="radio" name="arc" id="ans3" class="q-logic">
+        <input type="radio" name="arc" id="ans4" class="q-logic">
+        <input type="radio" name="arc" id="ans5" class="q-logic">
+        <input type="radio" name="arc" id="ans6" class="q-logic">
+        <input type="radio" name="arc" id="ans7" class="q-logic">
+        <input type="radio" name="arc" id="ans8" class="q-logic">
+        <input type="radio" name="arc" id="ans9" class="q-logic">
+        <input type="radio" name="arc" id="ans10" class="q-logic">
+        <input type="radio" name="arc" id="wrongX" class="q-logic wrong-bit">
+
+        <div class="terminal">
+            <h2 style="font-family:'Orbitron'; color:var(--neon-cyan); margin-bottom: 10px;">PROTOCOL OVERRIDE</h2>
+            <div class="p-bar"><div class="p-fill"></div></div>
+            
+            <div id="s1" class="step">
+                <p>01. Which component is the "Brain" of the computer?</p>
+                <label for="ans1" class="opt">CPU (Central Processing Unit)</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">GPU (Graphics Unit)</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">RAM</label>
+            </div>
+            <div id="s2" class="step">
+                <p>02. RAM memory is categorized as...?</p>
+                <label for="ans2" class="opt">Volatile Memory</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Non-Volatile Memory</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Permanent Storage</label>
+            </div>
+            <div id="s3" class="step">
+                <p>03. What is the value of (10) in Binary when 1 is added?</p>
+                <label for="ans3" class="opt">11</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">101</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">2</label>
+            </div>
+            <div id="s4" class="step">
+                <p>04. Which of these is a pure Output device?</p>
+                <label for="ans4" class="opt">Projector</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Scanner</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Microphone</label>
+            </div>
+            <div id="s5" class="step">
+                <p>05. 1 Terabyte (TB) is equal to...?</p>
+                <label for="ans5" class="opt">1024 GB</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">1000 GB</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">1024 MB</label>
+            </div>
+            <div id="s6" class="step">
+                <p>06. What does HTML stand for?</p>
+                <label for="ans6" class="opt">HyperText Markup Language</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">High Tech Markup Language</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Hyper Tool Multi Link</label>
+            </div>
+            <div id="s7" class="step">
+                <p>07. Which tag defines the largest heading?</p>
+                <label for="ans7" class="opt">&lt;h1&gt;</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">&lt;h6&gt;</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">&lt;head&gt;</label>
+            </div>
+            <div id="s8" class="step">
+                <p>08. Windows and Linux are examples of...?</p>
+                <label for="ans8" class="opt">System Software</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Utility Software</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Application Software</label>
+            </div>
+            <div id="s9" class="step">
+                <p>09. Shortcut for 'Paste' operation?</p>
+                <label for="ans9" class="opt">Ctrl + V</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Ctrl + P</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Ctrl + X</label>
+            </div>
+            <div id="s10" class="step">
+                <p>10. Who is considered the 'Father of Computer'?</p>
+                <label for="ans10" class="opt">Charles Babbage</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Alan Turing</label>
+                <label for="wrongX" class="opt" onclick="triggerWrong()">Bill Gates</label>
+            </div>
+
+            <div id="win" class="step" style="text-align: center;">
+                <h1 style="color:var(--neon-cyan); font-family:'Orbitron';">ACCESS GRANTED</h1>
+                <p>Authentication complete. System rebooting...</p>
+                <label for="qStart" class="opt" style="border-color:var(--neon-cyan)">RESTART CORE</label>
+            </div>
+            <div id="fail" class="fail-screen">
+                <h1 style="font-family:'Orbitron'; font-size: 3rem;">CRITICAL ERROR!</h1>
+                <p>Intruder detected. Connection severed.</p>
+                <label for="qStart" class="opt" style="background:black; max-width: 200px;" onclick="location.reload()">RE-INITIATE</label>
+            </div>
+        </div>
+    </div>
+
+    <div id="library" class="overlay">
+        <a href="#" class="exit-btn">DISCONNECT VAULT</a>
+        <input type="radio" name="lib" id="l1" class="lib-tab" checked style="display:none">
+        <input type="radio" name="lib" id="l2" class="lib-tab" style="display:none">
+        <input type="radio" name="lib" id="l3" class="lib-tab" style="display:none">
+        <input type="radio" name="lib" id="l4" class="lib-tab" style="display:none">
+        <input type="radio" name="lib" id="l5" class="lib-tab" style="display:none">
+        <input type="radio" name="lib" id="l6" class="lib-tab" style="display:none">
+        <input type="radio" name="lib" id="l7" class="lib-tab" style="display:none">
+
+        <div class="lib-window">
+            <div class="lib-side">
+                <label for="l1" class="lib-item">01. COMPUTER FUNDAMENTALS</label>
+                <label for="l2" class="lib-item">02. NUMBER SYSTEMS</label>
+                <label for="l3" class="lib-item">03. ICT CONCEPTS</label>
+                <label for="l4" class="lib-item">04. CYBER SECURITY</label>
+                <label for="l5" class="lib-item">05. HTML & CSS DESIGN</label>
+                <label for="l6" class="lib-item">06. PYTHON PROGRAMMING</label>
+                <label for="l7" class="lib-item">07. AI & ROBOTICS</label>
+            </div>
+            <div class="lib-view">
+                <div id="tp1" class="tab-pane">
+                    <h2>Computer Fundamentals</h2>
+
+<p>A computer is an electronic device that takes input from the user, processes it, and gives output as meaningful information.</p>
+
+<p><b>Basic Functions:</b></p>
+<p>1. Input – Data entered using devices like keyboard and mouse.</p>
+<p>2. Processing – Done by the CPU (Central Processing Unit).</p>
+<p>3. Output – Result shown through monitor, printer, etc.</p>
+<p>4. Storage – Data stored in hard disk, SSD, etc.</p>
+
+<p><b>CPU (Central Processing Unit):</b> The CPU is called the brain of the computer. It controls all operations and performs calculations.</p>
+<p>It has three parts:</p>
+<p>• ALU (Arithmetic Logic Unit) – Performs calculations and logical decisions.</p>
+<p>• CU (Control Unit) – Controls and manages all operations.</p>
+<p>• Registers – Small temporary storage inside CPU.</p>
+
+<p><b>Memory:</b></p>
+<p>• RAM – Temporary memory (data is lost when power is off).</p>
+<p>• ROM – Permanent memory (data is stored even when power is off).</p>
+
+<p><b>Types of Computers:</b></p>
+<p>• Analog Computer – Works on continuous data.</p>
+<p>• Digital Computer – Works on discrete data (used in homes, offices).</p>
+<p>• Hybrid Computer – Combination of analog and digital.</p>
+
+<p><b>Generations of Computers:</b></p>
+<p>1st – Vacuum Tubes</p>
+<p>2nd – Transistors</p>
+<p>3rd – IC (Integrated Circuits)</p>
+<p>4th – Microprocessors</p>
+<p>5th – Artificial Intelligence (AI)</p>
+                </div>
+                <div id="tp2" class="tab-pane">
+                    <h2>Number Systems</h2>
+
+<p>A number system is a way of representing numbers in computer science. Computers use different number systems to process data.</p>
+
+<p><b>Types of Number Systems:</b></p>
+
+<p><b>1. Decimal Number System:</b> It uses 10 digits (0–9). It is used in daily life.</p>
+
+<p><b>2. Binary Number System:</b> It uses only two digits (0 and 1). Computers understand only binary language.</p>
+
+<p><b>3. Octal Number System:</b> It uses digits from 0 to 7.</p>
+
+<p><b>4. Hexadecimal Number System:</b> It uses digits 0–9 and letters A–F.</p>
+
+<p><b>Example:</b></p>
+<p>Decimal 5 = Binary 101</p>
+
+<p><b>Conversion (Binary to Decimal):</b></p>
+<p>Example: 101</p>
+<p>= (1×2²) + (0×2¹) + (1×2⁰)</p>
+<p>= 4 + 0 + 1 = 5</p>
+
+<p><b>Importance:</b></p>
+<p>• Helps computers store and process data.</p>
+<p>• Binary is the fundamental language of computers.</p>
+                </div>
+                <div id="tp3" class="tab-pane">
+                    <h2>ICT Concepts</h2>
+
+<p>ICT stands for Information and Communication Technology. It includes all technologies used to handle information and communication.</p>
+
+<p><b>Components of ICT:</b></p>
+<p>• Hardware – Physical devices like computers and mobiles.</p>
+<p>• Software – Programs that run on hardware.</p>
+<p>• Data – Raw facts and figures.</p>
+<p>• Network – Connection between computers.</p>
+
+<p><b>Uses of ICT:</b></p>
+<p>• Education – Online classes, e-learning.</p>
+<p>• Business – Online shopping, banking.</p>
+<p>• Communication – Email, messaging apps.</p>
+<p>• Health – Hospital management systems.</p>
+
+<p><b>Advantages:</b></p>
+<p>• Fast communication</p>
+<p>• Easy access to information</p>
+<p>• Improves productivity</p>
+
+<p><b>Disadvantages:</b></p>
+<p>• Cybercrime</p>
+<p>• Privacy issues</p>
+<p>• Over-dependence on technology</p>
+                </div>
+                <div id="tp4" class="tab-pane">
+                    <h2>Cyber Security</h2>
+
+<p>Cyber security refers to the protection of computer systems, networks, and data from digital attacks.</p>
+
+<p><b>Common Threats:</b></p>
+<p>• Virus – Malicious software that damages files.</p>
+<p>• Malware – Harmful programs.</p>
+<p>• Trojan Horse – Disguised harmful software.</p>
+<p>• Phishing – Fake websites to steal data.</p>
+<p>• Hacking – Unauthorized access to data.</p>
+
+<p><b>Cyber Crimes:</b></p>
+<p>• Identity theft</p>
+<p>• Online fraud</p>
+<p>• Data theft</p>
+
+<p><b>Safety Measures:</b></p>
+<p>• Use strong passwords</p>
+<p>• Install antivirus software</p>
+<p>• Avoid unknown links</p>
+<p>• Keep software updated</p>
+
+<p><b>Importance:</b></p>
+<p>Cyber security protects personal and sensitive information and ensures safe use of the internet.</p>
+                </div>
+                <div id="tp5" class="tab-pane">
+                    <h2>HTML & CSS Design</h2>
+
+<p>HTML (HyperText Markup Language) is used to create the structure of web pages.</p>
+
+<p><b>Basic HTML Structure:</b></p>
+<p>&lt;html&gt;</p>
+<p>&lt;head&gt;&lt;/head&gt;</p>
+<p>&lt;body&gt;&lt;/body&gt;</p>
+<p>&lt;/html&gt;</p>
+
+<p><b>Common HTML Tags:</b></p>
+<p>• &lt;h1&gt; to &lt;h6&gt; – Headings</p>
+<p>• &lt;p&gt; – Paragraph</p>
+<p>• &lt;a&gt; – Link</p>
+<p>• &lt;img&gt; – Image</p>
+
+<p>CSS (Cascading Style Sheets) is used to design and style web pages.</p>
+
+<p><b>CSS Example:</b></p>
+<p>body {</p>
+<p>background-color: black;</p>
+<p>color: white;</p>
+<p>}</p>
+
+<p><b>Types of CSS:</b></p>
+<p>• Inline CSS</p>
+<p>• Internal CSS</p>
+<p>• External CSS</p>
+
+<p>HTML builds structure while CSS makes the website attractive.</p>
+                </div>
+                <div id="tp6" class="tab-pane">
+                    <h2>Python Programming</h2>
+
+<p>Python is a high-level, easy-to-learn programming language used for web development, AI, and more.</p>
+
+<p><b>Features:</b></p>
+<p>• Simple syntax</p>
+<p>• Easy to read and write</p>
+<p>• Powerful and versatile</p>
+
+<p><b>Basic Program:</b></p>
+<p>print("Hello World")</p>
+
+<p><b>Variables:</b></p>
+<p>name = "Nimesh"</p>
+<p>age = 15</p>
+
+<p><b>Conditions:</b></p>
+<p>if age > 18:</p>
+<p>  print("Adult")</p>
+<p>else:</p>
+<p>  print("Child")</p>
+
+<p><b>Loops:</b></p>
+<p>for i in range(5):</p>
+<p>  print(i)</p>
+
+<p><b>Uses of Python:</b></p>
+<p>• Web development</p>
+<p>• Artificial Intelligence</p>
+<p>• Game development</p>
+<p>• Data analysis</p>
+                </div>
+                <div id="tp7" class="tab-pane">
+                    <h2>AI & Robotics</h2>
+
+<p>Artificial Intelligence (AI) refers to machines that can think, learn, and make decisions like humans.</p>
+
+<p><b>Examples of AI:</b></p>
+<p>• Voice assistants</p>
+<p>• Chatbots</p>
+<p>• Self-driving cars</p>
+
+<p>Robotics is the branch of technology that deals with designing, building, and operating robots.</p>
+
+<p><b>Types of Robots:</b></p>
+<p>• Industrial robots</p>
+<p>• Service robots</p>
+<p>• Medical robots</p>
+
+<p><b>Advantages:</b></p>
+<p>• Automation of tasks</p>
+<p>• High accuracy</p>
+<p>• Saves time</p>
+
+<p><b>Disadvantages:</b></p>
+<p>• Job loss</p>
+<p>• Expensive technology</p>
+<p>• Dependence on machines</p>
+
+<p>AI and Robotics are the future of technology and are widely used in modern industries.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="personnel" class="overlay">
+        <a href="#" class="exit-btn">LOG OUT</a>
+        <div style="max-width: 1400px; margin: 40px auto; padding: 20px;">
+            <h2 style="text-align:center; font-family:'Orbitron'; color:var(--gold); margin-bottom: 40px;"> COMMAND COUNCIL </h2>
+            <div class="personnel-grid" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 40px; margin-bottom: 80px;">
+                <div class="person-card" style="width: 280px;" onclick="this.classList.toggle('active')">
+                    <div class="card-inner">
+                        <div class="card-front" style="border-color: var(--gold);">
+                            <div class="avatar"><img src="images/gjhvj.jpg" onerror="this.src='https://via.placeholder.com/150/000/ffd700?text=ADMIN'"></div>
+                            <div class="name-label" style="color:var(--gold)">CLASS TEACHER</div>
+                        </div>
+                        <div class="card-back">
+                            <ul class="file-info">
+                                <li><b>ROLE</b> LEAD COMMANDER</li>
+                                <li><b>ACCESS</b> LEVEL: ROOT</li>
+                                <li><b>STATUS</b> ACTIVE</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="person-card" style="width: 280px;" onclick="this.classList.toggle('active')">
+                    <div class="card-inner">
+                        <div class="card-front" style="border-color: var(--gold);">
+                            <div class="avatar"><img src="images/rrr.jpg" onerror="this.src='https://via.placeholder.com/150/000/ffd700?text=TECH'"></div>
+                            <div class="name-label" style="color:var(--gold)">COMPUTER TEACHER</div>
+                        </div>
+                        <div class="card-back">
+                            <ul class="file-info">
+                                <li><b>ROLE</b> TECH ARCHITECT</li>
+                                <li><b>ACCESS</b> LEVEL: CORE</li>
+                                <li><b>STATUS</b> SCANNING</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 style="text-align:center; font-family:'Orbitron'; color:var(--neon-cyan); margin-bottom: 40px;"> OPERATIVES </h2>
+            <div class="personnel-grid" id="studentList"></div>
+        </div>
+    </div>
+
+    <div id="gallery" class="overlay"><a href="#" class="exit-btn">CLOSE</a><div class="gallery-wrap"></div></div>
+    <div id="contact" class="overlay">
+        <a href="#" class="exit-btn">CUT SIGNAL</a>
+        <div class="contact-box">
+            <h2 style="text-align:center; font-family:'Orbitron'; color:var(--neon-purple);"> UPLINK </h2>
+            <form>
+                <input type="text" placeholder="OPERATIVE NAME" class="neon-input" required>
+                <input type="email" placeholder="ENCRYPTED EMAIL" class="neon-input" required>
+                <textarea placeholder="SECURE MESSAGE" class="neon-input" rows="5" required></textarea>
+                <button type="submit" class="submit-btn">TRANSMIT</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // EXPANDED STUDENT DATABASE
+        const students = [
+            "Abita Chalise", "Aditi Ghimire", "Alok Kumar Yadav", "Aman Sharma", 
+            "Ambika Yadav", "Amit Sah", "Anjan Yadav", "Aruk Ale Magar", 
+            "Ayush Kumar Yadav", "Ayush Sah", "Srijala Karki", "Brijon Thapa", 
+            "Chandan Yadav", "Dipu Raut", "Ghanashyam Yadav (Monitor)", 
+            "Ikshya Lamichane", "Jyotsana Dahal (Vice Monitor)", "Kaman Basnet", 
+            "Krishna Kumar Sah", "Krishna Prasad Sah", "Merisha Bhujel", 
+            "Nimesh Acharya", "Nitish Goswami", "Nitesh Choudhary", "Prapti Paudel", 
+            "Pranil Mandal", "Prince Kumar Thakur", "Prince Kumar Yadav", 
+            "Rishav Yadav", "Rupesh Soni", "Sadgi Khatiwada", "Sambhav Hari Dhungana", 
+            "Samjhana Thapa", "Samragi Thapa", "Saugat Pakhrin", "Sayara Raut", 
+            "Shiwani Jaiswal", "Shiv Yadav", "Siddartha Choudhary", "Sparsha Khadka", "Sudhir Adhikari", 
+            "Sushant Sah", "Sweksya Karki", "Yugal Sahasankhar"
+        ];
+        
+        const listContainer = document.getElementById('studentList');
+        
+        students.forEach((name, index) => {
+            const card = document.createElement('div');
+            card.className = 'person-card';
+            let cardColor = 'var(--neon-cyan)';
+            let role = 'OPERATIVE';
+            
+            if(name.includes('Monitor')) {
+                cardColor = 'var(--neon-purple)';
+                role = 'CLASS_LEADER';
+            }
+
+            card.onclick = function() { this.classList.toggle('active'); };
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front" style="border-color: ${cardColor}">
+                        <div class="avatar" style="border-color: ${cardColor}">
+                            <img src="images/student${index}.jpg" onerror="this.src='https://via.placeholder.com/150/000/00f2ff?text=OPERATIVE'">
+                        </div>
+                        <div class="name-label" style="color: ${cardColor}">${name}</div>
+                    </div>
+                    <div class="card-back" style="border-color: var(--neon-purple)">
+                        <ul class="file-info">
+                            <li><b>ID_CODE</b> T9-SEC-${1000 + index}</li>
+                            <li><b>RANK</b> ${role}</li>
+                            <li><b>STATUS</b> ENCRYPTED</li>
+                            <li><b>LOGS</b> ${new Date().toLocaleDateString()}</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            listContainer.appendChild(card);
+        });
+
+        function triggerWrong() { 
+            const sfx = document.getElementById('wrongSfx');
+            sfx.currentTime = 0;
+            sfx.play().catch(() => console.log("Audio requires interaction"));
+        }
+    
+const gallery = document.querySelector('.gallery-wrap');
+
+const totalPhotos = 12; 
+
+for(let i = 1; i <= totalPhotos; i++) {
+    gallery.innerHTML += `
+        <div class="gal-item">
+            <img 
+                src="images/gallery/log${i}.jpg" 
+                loading="lazy" 
+                alt="Tech 9 Data Log ${i}"
+                onerror="this.src='https://via.placeholder.com/400/000/00f2ff?text=IMAGE_MISSING_${i}'"
+            >
+        </div>`;
+}
+    </script>
+</body>
+</html>
